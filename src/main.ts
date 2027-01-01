@@ -1,0 +1,1 @@
+console.log("RIFT RUSH is starting!");
