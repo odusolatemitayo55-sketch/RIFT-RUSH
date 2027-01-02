@@ -6,7 +6,8 @@ import {
   SceneLoader,
   TransformNode,
   AbstractMesh,
-  AnimationGroup
+  AnimationGroup,
+  Vector3
 } from "@babylonjs/core";
 
 export class HeroCharacter {
@@ -14,16 +15,21 @@ export class HeroCharacter {
   public meshes: AbstractMesh[] = [];
   public animations: AnimationGroup[] = [];
 
-  constructor(private scene: Scene) {
+  constructor(
+    private scene: Scene,
+    private modelFile: string,
+    position: Vector3 = Vector3.Zero()
+  ) {
     this.root = new TransformNode("heroRoot", scene);
+    this.root.position.copyFrom(position);
   }
 
-  async load(): Promise<void> {
+  async load(): Promise<boolean> {
     try {
       const result = await SceneLoader.ImportMeshAsync(
         "",
-        "/models/",
-        "hero.glb",
+        `${import.meta.env.BASE_URL}models/`,
+        this.modelFile,
         this.scene
       );
 
@@ -36,17 +42,17 @@ export class HeroCharacter {
         }
       }
 
-      this.root.position.set(0, 0, 0);
-
-      console.log("RIFT RUSH HERO LOADED!");
+      console.log(`${this.modelFile} loaded successfully!`);
+      return true;
     } catch (error) {
-      console.error("Hero model could not be loaded:", error);
+      console.error("Character loading failed:", error);
+      return false;
     }
   }
 
   playAnimation(name: string): void {
-    const animation = this.animations.find(
-      item => item.name.toLowerCase().includes(name.toLowerCase())
+    const animation = this.animations.find(item =>
+      item.name.toLowerCase().includes(name.toLowerCase())
     );
 
     if (animation) {
